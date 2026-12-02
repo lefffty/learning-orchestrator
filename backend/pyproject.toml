@@ -5,6 +5,7 @@ requires-python = ">=3.14"
 dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
+    "authx>=1.7.1",
     "fastapi>=0.165.0",
     "passlib[bcrypt]>=1.9.5",
     "pydantic-settings>=2.16.3",
@@ -30,3 +31,6 @@ dev = [
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+filterwarnings = [
+    "ignore:.*Use 'content=<...>' to upload raw bytes/text content.*:DeprecationWarning:httpx",
+]

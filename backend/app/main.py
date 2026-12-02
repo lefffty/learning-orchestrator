@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response
 
+import app.api.v1.auth as auth_router
 from app.core.logging_config import request_id_var, setup_logger
 from app.db.init import init_db
 
@@ -19,6 +20,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="learning-orchestrator-api", lifespan=lifespan)
+app.include_router(auth_router.router)
 
 
 @app.middleware("http")

@@ -12,6 +12,7 @@ from .process import ProcessFactory
 from .process_state import ProcessStateFactory
 from .role import RoleFactory
 from .role_process_state import RoleProcessStateFactory
+from .token_blocklist import TokenBlockListFactory
 from .trajectory import TrajectoryFactory
 from .type_decision import TypeDecisionFactory
 from .type_process import TypeProcessFactory

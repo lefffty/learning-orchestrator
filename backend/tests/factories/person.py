@@ -1,7 +1,9 @@
 import factory
+from polyfactory.factories.pydantic_factory import ModelFactory
 
 from app.core.constants import PersonConsts
 from app.models.person import Person
+from app.schemas.auth import UserRegister
 
 
 class PersonFactory(factory.alchemy.SQLAlchemyModelFactory):
@@ -14,3 +16,7 @@ class PersonFactory(factory.alchemy.SQLAlchemyModelFactory):
     phone = factory.Faker("numerify", text="+" + "#" * (PersonConsts.PHONE_LENGTH - 1))
     password_hash = factory.Faker("sha256")
     specialization = factory.Faker("text", max_nb_chars=PersonConsts.SPECIALIZATION_LENGTH)
+
+
+class UserRegisterFactory(ModelFactory[UserRegister]):
+    __model__ = UserRegister
