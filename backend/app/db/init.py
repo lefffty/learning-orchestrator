@@ -1,9 +1,5 @@
-import logging
-
 from app.db.engine import engine
 from app.models.base import Base
-
-logger = logging.getLogger(__name__)
 
 
 async def init_db():

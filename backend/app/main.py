@@ -1,13 +1,12 @@
 import logging
-from uuid import uuid4
-from time import perf_counter
 from contextlib import asynccontextmanager
+from time import perf_counter
+from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response
 
+from app.core.logging_config import request_id_var, setup_logger
 from app.db.init import init_db
-from app.core.logging_config import setup_logger, request_id_var
-
 
 setup_logger()
 logger = logging.getLogger()
