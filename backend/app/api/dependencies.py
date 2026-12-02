@@ -85,5 +85,17 @@ def require_admin() -> Callable:
     return dependency
 
 
+def require_auth() -> Callable:
+    async def dependency(token: TokenPayloadDependency) -> int:
+        if not token or not token.sub:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Требуется аутентификация",
+            )
+        return int(token.sub)
+    return dependency
+
+
 RequireAdmin = Annotated[int, Depends(require_admin())]
 RequireSelfOrAdmin = Annotated[int, Depends(require_self_or_admin())]
+RequireAuth = Annotated[int, Depends(require_auth())]
