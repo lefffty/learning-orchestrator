@@ -6,19 +6,25 @@ import pytest
 import pytest_asyncio
 from factory.alchemy import SQLAlchemyModelFactory
 from passlib.context import CryptContext
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import (AsyncSession, async_sessionmaker,
                                     create_async_engine)
 from sqlalchemy.pool import NullPool
 
 import tests.factories as factories_module
+from app.core.auth import auth
 from app.core.settings import get_settings
 from app.db.session import get_session
 from app.main import app
 from app.models import Base
+from app.models import Person as User
+from app.models import Role
 from app.repositories.token_blocklist import TokenBlockListRepository
 from app.repositories.user import UserRepository
 from app.services.auth import AuthService
 from tests.factories import PersonFactory as UserFactory
+from tests.factories import PersonRoleFactory as UserRoleFactory
+from tests.factories import RoleFactory
 
 HASHED_VALUE = "f57ae3de5b14e2481d68de5f8a3080b22f0c0004d871e0b7b2bfff9b8e65749d"
 
@@ -143,3 +149,57 @@ def mock_authx():
 @pytest.fixture(autouse=True)
 def auth_service(user_repo, mock_authx, mock_bcrypt_context):
     return AuthService(user_repo, mock_bcrypt_context, mock_authx)
+
+
+@pytest_asyncio.fixture
+async def admin_role(db_session: AsyncSession) -> Role:
+    result = await db_session.execute(select(Role).where(Role.name == "admin"))
+    role = result.scalar_one_or_none()
+    if not role:
+        role = RoleFactory(name="admin")
+        await db_session.flush()
+    return role
+
+
+@pytest_asyncio.fixture
+async def admin_user(db_session: AsyncSession, admin_role: Role) -> User:
+    user = UserFactory()
+    await db_session.flush()
+    UserRoleFactory(person=user, role=admin_role)
+    await db_session.flush()
+    return user
+
+
+@pytest_asyncio.fixture
+async def regular_user(db_session: AsyncSession) -> User:
+    user = UserFactory()
+    await db_session.flush()
+    return user
+
+
+@pytest_asyncio.fixture
+async def other_user(db_session: AsyncSession) -> User:
+    user = UserFactory()
+    await db_session.flush()
+    return user
+
+
+def _make_token(person: User, db_session: AsyncSession) -> str:
+    bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+    service = AuthService(UserRepository(db_session), bcrypt_context, auth)
+    return service.create_token(str(person.person_id), email=person.email)
+
+
+@pytest_asyncio.fixture
+async def admin_token(admin_user: User, db_session: AsyncSession) -> str:
+    return _make_token(admin_user, db_session)
+
+
+@pytest_asyncio.fixture
+async def user_token(regular_user: User, db_session: AsyncSession) -> str:
+    return _make_token(regular_user, db_session)
+
+
+@pytest_asyncio.fixture
+async def other_user_token(other_user: User, db_session: AsyncSession) -> str:
+    return _make_token(other_user, db_session)
