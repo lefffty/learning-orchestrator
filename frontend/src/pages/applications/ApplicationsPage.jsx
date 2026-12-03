@@ -58,11 +58,31 @@ async function fetchApplications(verified, signal) {
   return applications
 }
 
+async function fetchAllPeople(signal) {
+  const people = []
+  let skip = 0
+  let batch
+
+  do {
+    const { data } = await api.get('/persons/', {
+      params: { skip, limit: APPLICATIONS_BATCH_SIZE },
+      signal,
+    })
+    batch = data
+    people.push(...batch)
+    skip += batch.length
+  } while (batch.length === APPLICATIONS_BATCH_SIZE)
+
+  return people
+}
+
 function ApplicationsPage() {
   const [applications, setApplications] = useState([])
   const [courses, setCourses] = useState([])
+  const [teachers, setTeachers] = useState([])
   const [isAdmin, setIsAdmin] = useState(false)
   const [roleWarning, setRoleWarning] = useState('')
+  const [teacherLoadError, setTeacherLoadError] = useState('')
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -88,6 +108,9 @@ function ApplicationsPage() {
   const [verifying, setVerifying] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
   const [selectedApplication, setSelectedApplication] = useState(null)
+  const [selectedTeacherId, setSelectedTeacherId] = useState('')
+  const [assigningTeacher, setAssigningTeacher] = useState(false)
+  const [teacherAssignmentError, setTeacherAssignmentError] = useState('')
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailError, setDetailError] = useState('')
   const [editMode, setEditMode] = useState(false)
@@ -110,18 +133,41 @@ function ApplicationsPage() {
     setApplications(applicationData)
     setCourses(courseResponse.data)
 
+    let requesterIsAdmin = false
     try {
       const { data: person } = await api.get(
         `/persons/${profileResponse.data.person_id}`,
         { signal },
       )
-      setIsAdmin(person.roles?.some((role) => role.name === 'admin') ?? false)
+      requesterIsAdmin = person.roles?.some((role) => role.name === 'admin') ?? false
+      setIsAdmin(requesterIsAdmin)
       setRoleWarning('')
     } catch (error) {
       if (signal?.aborted) return
       setIsAdmin(false)
       setRoleWarning(
         `Не удалось определить роль пользователя: ${getApiErrorMessage(error)}. Доступны только действия, разрешённые для вашей учётной записи.`,
+      )
+    }
+
+    setTeacherLoadError('')
+    if (!requesterIsAdmin) {
+      setTeachers([])
+      return
+    }
+
+    try {
+      const people = await fetchAllPeople(signal)
+      if (!signal?.aborted) {
+        setTeachers(people.filter((person) => (
+          person.roles?.some((role) => role.name === 'teacher')
+        )))
+      }
+    } catch (error) {
+      if (signal?.aborted) return
+      setTeachers([])
+      setTeacherLoadError(
+        `Не удалось загрузить список преподавателей: ${getApiErrorMessage(error)}`,
       )
     }
   }, [filter])
@@ -255,9 +301,11 @@ function ApplicationsPage() {
     const controller = new AbortController()
     detailRequestRef.current = controller
     setSelectedApplication(application)
+    setSelectedTeacherId(application.teacher_id ? String(application.teacher_id) : '')
     setDetailOpen(true)
     setDetailLoading(true)
     setDetailError('')
+    setTeacherAssignmentError('')
     setEditError('')
     setEditMode(false)
 
@@ -268,6 +316,7 @@ function ApplicationsPage() {
       )
       if (!controller.signal.aborted) {
         setSelectedApplication(data)
+        setSelectedTeacherId(data.teacher_id ? String(data.teacher_id) : '')
         setEditForm({
           course_id: String(data.course_id),
           agreed_price: String(data.agreed_price),
@@ -327,6 +376,27 @@ function ApplicationsPage() {
       setEditError(getApiErrorMessage(error))
     } finally {
       setSavingEdit(false)
+    }
+  }
+
+  async function handleAssignTeacher() {
+    if (!selectedApplication || !selectedTeacherId) return
+
+    setTeacherAssignmentError('')
+    setAssigningTeacher(true)
+    try {
+      const { data } = await api.patch(
+        `/applications/${selectedApplication.application_id}/assign-teacher`,
+        { teacher_id: Number(selectedTeacherId) },
+      )
+      setSelectedApplication(data)
+      setApplications((current) => current.map((application) => (
+        application.application_id === data.application_id ? data : application
+      )))
+    } catch (error) {
+      setTeacherAssignmentError(getApiErrorMessage(error))
+    } finally {
+      setAssigningTeacher(false)
     }
   }
 
@@ -660,7 +730,9 @@ function ApplicationsPage() {
                   <Typography variant="body2" color="text.secondary">Преподаватель</Typography>
                   <Typography>
                     {selectedApplication.teacher_id
-                      ? `Пользователь #${selectedApplication.teacher_id}`
+                      ? teachers.find((teacher) => (
+                        teacher.person_id === selectedApplication.teacher_id
+                      ))?.full_name ?? `Пользователь #${selectedApplication.teacher_id}`
                       : 'Не назначен'}
                   </Typography>
                 </Box>
@@ -673,6 +745,67 @@ function ApplicationsPage() {
                   </Typography>
                 </Box>
               </Stack>
+              {isAdmin && (
+                <Box>
+                  <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1 }}>
+                    Назначение преподавателя
+                  </Typography>
+                  {teacherLoadError ? (
+                    <Alert severity="error" sx={{ mb: 1 }} role="alert">
+                      {teacherLoadError}
+                    </Alert>
+                  ) : teachers.length === 0 ? (
+                    <Alert severity="info" sx={{ mb: 1 }}>
+                      В системе пока нет пользователей с ролью преподавателя.
+                    </Alert>
+                  ) : null}
+                  {teacherAssignmentError && (
+                    <Alert severity="error" sx={{ mb: 1 }} role="alert">
+                      {teacherAssignmentError}
+                    </Alert>
+                  )}
+                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+                    <FormControl fullWidth>
+                      <InputLabel id="assign-application-teacher-label">
+                        Преподаватель
+                      </InputLabel>
+                      <Select
+                        labelId="assign-application-teacher-label"
+                        label="Преподаватель"
+                        value={selectedTeacherId}
+                        onChange={(event) => setSelectedTeacherId(event.target.value)}
+                        disabled={!teachers.length || Boolean(teacherLoadError) || assigningTeacher}
+                      >
+                        {teachers.map((teacher) => (
+                          <MenuItem
+                            key={teacher.person_id}
+                            value={String(teacher.person_id)}
+                          >
+                            {teacher.full_name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                    <Button
+                      variant="contained"
+                      onClick={handleAssignTeacher}
+                      disabled={
+                        !selectedTeacherId
+                        || selectedTeacherId === String(selectedApplication.teacher_id ?? '')
+                        || assigningTeacher
+                        || Boolean(teacherLoadError)
+                      }
+                      sx={{ flexShrink: 0 }}
+                    >
+                      {assigningTeacher
+                        ? 'Сохранение...'
+                        : selectedApplication.teacher_id
+                          ? 'Сменить преподавателя'
+                          : 'Назначить преподавателя'}
+                    </Button>
+                  </Stack>
+                </Box>
+              )}
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3}>
                 <Box>
                   <Typography variant="body2" color="text.secondary">Стоимость</Typography>

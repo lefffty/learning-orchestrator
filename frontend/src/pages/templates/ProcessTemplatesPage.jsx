@@ -12,6 +12,8 @@ import {
   DialogTitle,
   Chip,
   List,
+  ListItem,
+  ListItemText,
   ListItemButton,
   Paper,
   Stack,
@@ -316,7 +318,6 @@ function ProcessTemplatesPage() {
           short_name: catalogForm.short_name.trim(),
         })
         setCatalogStates((current) => [...current, data])
-        addCatalogState(data.state_id)
       } else {
         const { data } = await api.post('/type-decisions/', {
           name: catalogForm.name.trim(),
@@ -393,6 +394,95 @@ function ProcessTemplatesPage() {
         </Stack>
 
         {pageError && <Alert severity="error" sx={{ mb: 3 }}>{pageError}</Alert>}
+        {access.isAdmin && !access.loading && !resourcesLoading && !pageError && (
+          <Paper
+            elevation={0}
+            sx={{
+              mb: 2.5,
+              p: { xs: 2, sm: 2.5 },
+              border: '1px solid rgba(31, 35, 67, 0.06)',
+              boxShadow: '0 18px 60px rgba(39, 43, 82, 0.07)',
+            }}
+          >
+            <Stack spacing={2.5}>
+              <Stack
+                direction={{ xs: 'column', md: 'row' }}
+                justifyContent="space-between"
+                alignItems={{ xs: 'stretch', md: 'center' }}
+                spacing={2}
+              >
+                <Box>
+                  <Typography variant="h6" component="h2" fontWeight={700}>
+                    Типовые элементы
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Просматривайте каталог и создавайте элементы независимо от выбранного шаблона.
+                  </Typography>
+                </Box>
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+                  <Button
+                    variant="outlined"
+                    startIcon={<AddRoundedIcon />}
+                    onClick={() => openCatalogDialog('state')}
+                  >
+                    Создать типовое состояние
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    startIcon={<AddRoundedIcon />}
+                    onClick={() => openCatalogDialog('decision')}
+                  >
+                    Создать типовое решение
+                  </Button>
+                </Stack>
+              </Stack>
+              <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+                <Paper variant="outlined" sx={{ flex: 1, minWidth: 0, p: 1.5 }}>
+                  <Typography variant="subtitle1" fontWeight={700} sx={{ px: 1, pb: 0.5 }}>
+                    Типовые состояния ({catalogStates.length})
+                  </Typography>
+                  {catalogStates.length ? (
+                    <List aria-label="Список типовых состояний" dense disablePadding>
+                      {catalogStates.map((state) => (
+                        <ListItem key={state.state_id} divider disableGutters sx={{ px: 1 }}>
+                          <ListItemText
+                            primary={state.name}
+                            secondary={`Краткое имя: ${state.short_name} · ID ${state.state_id}`}
+                          />
+                        </ListItem>
+                      ))}
+                    </List>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary" sx={{ px: 1, py: 2 }}>
+                      Типовых состояний пока нет.
+                    </Typography>
+                  )}
+                </Paper>
+                <Paper variant="outlined" sx={{ flex: 1, minWidth: 0, p: 1.5 }}>
+                  <Typography variant="subtitle1" fontWeight={700} sx={{ px: 1, pb: 0.5 }}>
+                    Типовые решения ({decisions.length})
+                  </Typography>
+                  {decisions.length ? (
+                    <List aria-label="Список типовых решений" dense disablePadding>
+                      {decisions.map((decision) => (
+                        <ListItem key={decision.decision_id} divider disableGutters sx={{ px: 1 }}>
+                          <ListItemText
+                            primary={decision.name}
+                            secondary={`Краткое имя: ${decision.short_name} · ID ${decision.decision_id}`}
+                          />
+                        </ListItem>
+                      ))}
+                    </List>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary" sx={{ px: 1, py: 2 }}>
+                      Типовых решений пока нет.
+                    </Typography>
+                  )}
+                </Paper>
+              </Stack>
+            </Stack>
+          </Paper>
+        )}
         {access.loading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
             <CircularProgress aria-label="Загрузка редактора шаблонов" />

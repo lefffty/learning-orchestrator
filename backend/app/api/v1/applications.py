@@ -8,6 +8,7 @@ from app.api.dependencies import (DatabaseDependency, RequireAdmin,
                                   RequireApplicationAccess, RequireAuth)
 from app.repositories.application import ApplicationRepository
 from app.repositories.course import CourseRepository
+from app.repositories.role import RoleRepository
 from app.repositories.user import UserRepository
 from app.schemas.application import (ApplicationAssignTeacher,
                                      ApplicationCreate, ApplicationResponse,
@@ -193,11 +194,21 @@ async def assign_teacher(
             detail="Заявка не найдена",
         )
 
-    teacher = await UserRepository(db).get_by_id(data.teacher_id)
+    user_repo = UserRepository(db)
+    teacher = await user_repo.get_by_id(data.teacher_id)
     if teacher is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Преподаватель не найден",
+        )
+
+    teacher_role = await RoleRepository(db).get_by_name("teacher")
+    if teacher_role is None or not await user_repo.has_role(
+        data.teacher_id, teacher_role.role_id
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Пользователь не имеет роли преподавателя",
         )
 
     updated = await repo.assign_teacher(application_id, data.teacher_id)

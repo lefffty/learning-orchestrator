@@ -286,6 +286,27 @@ class TestApplicationsEndpoints:
         )
         assert response.status_code == 404
 
+    async def test_assign_teacher_rejects_user_without_teacher_role(
+        self,
+        client: AsyncClient,
+        admin_token: str,
+        regular_user: Person,
+        teacher_role,
+        db_session,
+    ):
+        app = ApplicationFactory()
+        await db_session.flush()
+
+        headers = {"Authorization": f"Bearer {admin_token}"}
+        response = await client.patch(
+            f"/applications/{app.application_id}/assign-teacher",
+            json={"teacher_id": regular_user.person_id},
+            headers=headers,
+        )
+
+        assert response.status_code == 422
+        assert response.json()["detail"] == "Пользователь не имеет роли преподавателя"
+
 
     async def test_assign_teacher_as_non_admin(
         self, client: AsyncClient, user_token: str, teacher_user: Person, db_session
