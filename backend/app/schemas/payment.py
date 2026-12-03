@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from app.core.constants import PaymentConsts
 
+
 class PaymentCreate(BaseModel):
     application_id: int
     amount: Decimal = Field(
