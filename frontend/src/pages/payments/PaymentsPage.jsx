@@ -10,10 +10,10 @@ import {
 } from '@mui/material'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
-import api, { getApiErrorMessage } from '../api/client.js'
-import { useAdminAccess } from '../hooks/useAdminAccess.js'
-import PaymentForm from './payments/PaymentForm.jsx'
-import PaymentTable from './payments/PaymentTable.jsx'
+import api, { getApiErrorMessage } from '../../api/client.js'
+import { useAdminAccess } from '../../hooks/useAdminAccess.js'
+import PaymentForm from './PaymentForm.jsx'
+import PaymentTable from './PaymentTable.jsx'
 import './PaymentsPage.css'
 
 const PAGE_SIZE = 100

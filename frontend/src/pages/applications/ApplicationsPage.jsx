@@ -32,8 +32,8 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import LibraryAddRoundedIcon from '@mui/icons-material/LibraryAddRounded'
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
-import api, { getApiErrorMessage } from '../api/client.js'
-import formatCurrency from '../utils/formatCurrency.js'
+import api, { getApiErrorMessage } from '../../api/client.js'
+import formatCurrency from '../../utils/formatCurrency.js'
 import './ApplicationsPage.css'
 
 const APPLICATIONS_BATCH_SIZE = 100

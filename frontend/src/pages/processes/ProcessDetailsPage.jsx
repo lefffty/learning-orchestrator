@@ -10,9 +10,9 @@ import {
 } from '@mui/material'
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded'
 import { Link as RouterLink, useParams } from 'react-router-dom'
-import api, { getApiErrorMessage } from '../api/client.js'
-import ProcessDetails from './processes/ProcessDetails.jsx'
-import ProcessTrajectory from './processes/ProcessTrajectory.jsx'
+import api, { getApiErrorMessage } from '../../api/client.js'
+import ProcessDetails from './ProcessDetails.jsx'
+import ProcessTrajectory from './ProcessTrajectory.jsx'
 import './ProcessInstancesPage.css'
 
 function ProcessDetailsPage() {

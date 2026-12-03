@@ -6,7 +6,7 @@ import {
   Container,
   Typography,
 } from '@mui/material'
-import api, { getApiErrorMessage } from '../api/client.js'
+import api, { getApiErrorMessage } from '../../api/client.js'
 import ProfileDetails from './ProfileDetails.jsx'
 import ProfileForm from './ProfileForm.jsx'
 import './ProfilePage.css'

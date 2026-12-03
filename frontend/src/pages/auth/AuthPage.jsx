@@ -20,8 +20,8 @@ import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded'
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
-import api, { getApiErrorMessage } from '../api/client.js'
-import { useAuth } from '../context/useAuth.js'
+import api, { getApiErrorMessage } from '../../api/client.js'
+import { useAuth } from '../../context/useAuth.js'
 import './AuthPage.css'
 
 function AuthPage({ mode }) {

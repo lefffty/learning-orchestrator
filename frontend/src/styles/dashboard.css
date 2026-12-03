@@ -1,0 +1,23 @@
+.dashboard-page {
+  min-height: 100vh;
+  background: #f5f6fb;
+}
+
+.dashboard-toolbar {
+  width: 100%;
+  max-width: 1600px;
+  min-height: 72px !important;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-right: clamp(16px, 2vw, 32px) !important;
+  padding-left: clamp(16px, 2vw, 32px) !important;
+  box-sizing: border-box;
+}
+
+@media (max-width: 1199px) {
+  .dashboard-toolbar {
+    flex-wrap: wrap;
+  }
+}

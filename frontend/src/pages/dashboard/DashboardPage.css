@@ -1,0 +1,5 @@
+.welcome-card {
+  padding: clamp(28px, 6vw, 60px);
+  border: 1px solid rgba(31, 35, 67, 0.06);
+  box-shadow: 0 18px 60px rgba(39, 43, 82, 0.07) !important;
+}

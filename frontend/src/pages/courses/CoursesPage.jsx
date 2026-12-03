@@ -19,7 +19,7 @@ import api, { getApiErrorMessage } from '../../api/client.js'
 import { useAdminAccess } from '../../hooks/useAdminAccess.js'
 import CourseForm from './CourseForm.jsx'
 import CourseTable from './CourseTable.jsx'
-import '../CoursesPage.css'
+import './CoursesPage.css'
 
 const PAGE_SIZE = 100
 

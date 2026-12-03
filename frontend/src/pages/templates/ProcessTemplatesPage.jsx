@@ -20,9 +20,9 @@ import {
 } from '@mui/material'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
-import api, { getApiErrorMessage } from '../api/client.js'
-import { useAdminAccess } from '../hooks/useAdminAccess.js'
-import ProcessTemplateEditor from './templates/ProcessTemplateEditor.jsx'
+import api, { getApiErrorMessage } from '../../api/client.js'
+import { useAdminAccess } from '../../hooks/useAdminAccess.js'
+import ProcessTemplateEditor from './ProcessTemplateEditor.jsx'
 import './ProcessTemplatesPage.css'
 
 const PAGE_SIZE = 100

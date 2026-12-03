@@ -10,10 +10,10 @@ import {
 } from '@mui/material'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
-import api, { getApiErrorMessage } from '../api/client.js'
-import LessonForm from './lessons/LessonForm.jsx'
-import LessonResultForm from './lessons/LessonResultForm.jsx'
-import LessonTable from './lessons/LessonTable.jsx'
+import api, { getApiErrorMessage } from '../../api/client.js'
+import LessonForm from './LessonForm.jsx'
+import LessonResultForm from './LessonResultForm.jsx'
+import LessonTable from './LessonTable.jsx'
 import './LessonsPage.css'
 
 const PAGE_SIZE = 100

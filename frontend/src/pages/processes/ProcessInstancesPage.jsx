@@ -21,8 +21,8 @@ import {
 import { useNavigate } from 'react-router-dom'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
-import api, { getApiErrorMessage } from '../api/client.js'
-import ProcessTable from './processes/ProcessTable.jsx'
+import api, { getApiErrorMessage } from '../../api/client.js'
+import ProcessTable from './ProcessTable.jsx'
 import './ProcessInstancesPage.css'
 
 const PROCESS_BATCH_SIZE = 100
