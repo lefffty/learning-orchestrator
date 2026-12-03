@@ -21,6 +21,7 @@ import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import api, { getApiErrorMessage } from '../../api/client.js'
+import PhoneNumberField from '../../components/PhoneNumberField.jsx'
 import { useAuth } from '../../context/useAuth.js'
 import './AuthPage.css'
 
@@ -33,6 +34,7 @@ function AuthPage({ mode }) {
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [passwordConfirmation, setPasswordConfirmation] = useState('')
+  const [phone, setPhone] = useState('')
   const registrationComplete = location.state?.registrationComplete
   const logoutError = location.state?.logoutError
 
@@ -55,7 +57,7 @@ function AuthPage({ mode }) {
         await api.post('/auth/signup', {
           full_name: String(formData.get('full_name')).trim(),
           email,
-          phone: String(formData.get('phone')).trim(),
+          phone: phone.trim(),
           password,
           specialization: String(formData.get('specialization')).trim(),
         })
@@ -158,10 +160,10 @@ function AuthPage({ mode }) {
                       },
                     }}
                   />
-                  <TextField
-                    name="phone"
+                  <PhoneNumberField
                     label="Телефон"
-                    placeholder="+7 (900) 000-00-00"
+                    value={phone}
+                    onChange={setPhone}
                     autoComplete="tel"
                     required
                     fullWidth

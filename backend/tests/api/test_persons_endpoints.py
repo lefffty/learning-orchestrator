@@ -109,8 +109,20 @@ class TestPersonsEndpoints:
         assert response.status_code == 409
 
     async def test_get_persons_as_admin(
-        self, client: AsyncClient, admin_token: str, admin_user: Person, regular_user: Person
+        self,
+        client: AsyncClient,
+        admin_token: str,
+        admin_user: Person,
+        regular_user: Person,
+        db_session,
     ):
+        teacher_role = RoleFactory(name="teacher")
+        student_role = RoleFactory(name="student")
+        await db_session.flush()
+        PersonRoleFactory(person=regular_user, role=teacher_role)
+        PersonRoleFactory(person=regular_user, role=student_role)
+        await db_session.flush()
+
         headers = {"Authorization": f"Bearer {admin_token}"}
         response = await client.get("/persons/", headers=headers)
         assert response.status_code == 200, response.json()
@@ -119,6 +131,16 @@ class TestPersonsEndpoints:
         ids = [p["person_id"] for p in data]
         assert admin_user.person_id in ids
         assert regular_user.person_id in ids
+
+        regular_user_data = next(
+            person for person in data if person["person_id"] == regular_user.person_id
+        )
+        assert {
+            role["role_id"]: role["name"] for role in regular_user_data["roles"]
+        } == {
+            teacher_role.role_id: teacher_role.name,
+            student_role.role_id: student_role.name,
+        }
 
     async def test_get_persons_as_non_admin(self, client: AsyncClient, user_token: str):
         headers = {"Authorization": f"Bearer {user_token}"}

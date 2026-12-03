@@ -8,6 +8,7 @@ import {
   Stack,
   TextField,
 } from '@mui/material'
+import PhoneNumberField from '../../components/PhoneNumberField.jsx'
 
 function ProfileForm({ open, value, onChange, onSubmit, onClose, error, saving }) {
   return (
@@ -38,10 +39,10 @@ function ProfileForm({ open, value, onChange, onSubmit, onClose, error, saving }
               required
               fullWidth
             />
-            <TextField
+            <PhoneNumberField
               label="Телефон"
               value={value.phone}
-              onChange={(event) => onChange('phone', event.target.value)}
+              onChange={(phone) => onChange('phone', phone)}
               required
               fullWidth
             />

@@ -43,7 +43,7 @@ async def get_persons(
     user_repo = UserRepository(db)
     persons = await user_repo.get_all(skip=skip, limit=limit)
     logger.info("Пользователь с id=%s запросил список пользователей", requester_id, extra={"user_id": requester_id})
-    return persons
+    return [person_response(person) for person in persons]
 
 
 @router.get(

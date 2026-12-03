@@ -8,6 +8,7 @@ import {
   Stack,
   TextField,
 } from '@mui/material'
+import PhoneNumberField from '../../components/PhoneNumberField.jsx'
 
 function UserForm({ open, value, onChange, onSubmit, onClose, saving, error }) {
   return (
@@ -38,11 +39,10 @@ function UserForm({ open, value, onChange, onSubmit, onClose, saving, error }) {
               required
               fullWidth
             />
-            <TextField
+            <PhoneNumberField
               label="Телефон"
               value={value.phone}
-              onChange={(event) => onChange('phone', event.target.value)}
-              inputProps={{ maxLength: 20 }}
+              onChange={(phone) => onChange('phone', phone)}
               required
               fullWidth
             />
