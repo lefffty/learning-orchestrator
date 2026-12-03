@@ -330,6 +330,10 @@ class TestWorkflowActionsEndpoints:
                 "decision_id": decision.decision_id,
                 "decision_name": decision.name,
                 "required_parameters": ["LESSON_COUNT", "PAYMENT_CONFIRMED"],
+                "parameter_options": {
+                    "LESSON_COUNT": ["5"],
+                    "PAYMENT_CONFIRMED": ["true"],
+                },
             }
         ]
         assert forbidden_response.status_code == 403

@@ -380,13 +380,22 @@ async def get_available_workflow_actions(
         ]
         if not decision_formulas:
             continue
+        parameter_options: dict[str, set[str]] = {}
+        for predicate in decision_formulas:
+            parameter_options.setdefault(predicate.parameter_code, set()).add(
+                predicate.expected_value
+            )
         actions.append(
             AvailableWorkflowAction(
                 decision_id=decision.decision_id,
                 decision_name=decision.name,
                 required_parameters=sorted(
-                    {predicate.parameter_code for predicate in decision_formulas}
+                    parameter_options
                 ),
+                parameter_options={
+                    parameter: sorted(values)
+                    for parameter, values in sorted(parameter_options.items())
+                },
             )
         )
     return actions

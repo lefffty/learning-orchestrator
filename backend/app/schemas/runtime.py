@@ -60,6 +60,7 @@ class AvailableWorkflowAction(BaseModel):
     decision_id: int
     decision_name: str
     required_parameters: list[str]
+    parameter_options: dict[str, list[str]]
 
 
 class WorkflowActionResponse(BaseModel):

@@ -7,6 +7,10 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
   Stack,
   TextField,
   Typography,
@@ -18,8 +22,12 @@ import { getApiErrorMessage } from '../../api/client.js'
 function DecisionActions({ actions, isFinished, onExecute }) {
   const [selectedAction, setSelectedAction] = useState(null)
   const [parameters, setParameters] = useState({})
+  const [selectedDecisionId, setSelectedDecisionId] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const selectedDecision = actions.find(
+    (action) => String(action.decision_id) === selectedDecisionId,
+  )
 
   function openAction(action) {
     setSelectedAction(action)
@@ -52,6 +60,7 @@ function DecisionActions({ actions, isFinished, onExecute }) {
     try {
       await onExecute(selectedAction.decision_id, parameters)
       setSelectedAction(null)
+      setSelectedDecisionId('')
     } catch (requestError) {
       setError(getApiErrorMessage(requestError))
     } finally {
@@ -67,17 +76,38 @@ function DecisionActions({ actions, isFinished, onExecute }) {
       {isFinished ? (
         <Alert severity="success">Процесс завершён — переходы больше недоступны.</Alert>
       ) : actions.length ? (
-        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-          {actions.map((action) => (
-            <Button
-              key={action.decision_id}
-              variant="contained"
-              startIcon={<PlayArrowRoundedIcon />}
-              onClick={() => openAction(action)}
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={1.5}
+          sx={{ alignItems: { sm: 'center' } }}
+        >
+          <FormControl fullWidth size="small">
+            <InputLabel id="workflow-decision-label">Решение</InputLabel>
+            <Select
+              labelId="workflow-decision-label"
+              label="Решение"
+              value={selectedDecision ? selectedDecisionId : ''}
+              onChange={(event) => setSelectedDecisionId(event.target.value)}
             >
-              {action.decision_name}
-            </Button>
-          ))}
+              {actions.map((action) => (
+                <MenuItem
+                  key={action.decision_id}
+                  value={String(action.decision_id)}
+                >
+                  {action.decision_name}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <Button
+            variant="contained"
+            startIcon={<PlayArrowRoundedIcon />}
+            onClick={() => selectedDecision && openAction(selectedDecision)}
+            disabled={!selectedDecision}
+            sx={{ flexShrink: 0 }}
+          >
+            Выбрать решение
+          </Button>
         </Stack>
       ) : (
         <Alert severity="info">
@@ -100,20 +130,48 @@ function DecisionActions({ actions, isFinished, onExecute }) {
             {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
             {selectedAction?.required_parameters.length ? (
               <Stack spacing={2} sx={{ pt: 1 }}>
-                {selectedAction.required_parameters.map((parameter) => (
-                  <TextField
-                    key={parameter}
-                    label={parameter}
-                    value={parameters[parameter] ?? ''}
-                    onChange={(event) => setParameters((current) => ({
-                      ...current,
-                      [parameter]: event.target.value,
-                    }))}
-                    required
-                    fullWidth
-                    autoFocus={selectedAction.required_parameters[0] === parameter}
-                  />
-                ))}
+                {selectedAction.required_parameters.map((parameter, index) => {
+                  const options = selectedAction.parameter_options?.[parameter] ?? []
+                  if (!options.length) {
+                    return (
+                      <TextField
+                        key={parameter}
+                        label={parameter}
+                        value={parameters[parameter] ?? ''}
+                        onChange={(event) => setParameters((current) => ({
+                          ...current,
+                          [parameter]: event.target.value,
+                        }))}
+                        required
+                        fullWidth
+                        autoFocus={index === 0}
+                      />
+                    )
+                  }
+
+                  const labelId = `workflow-parameter-${index}-label`
+                  return (
+                    <FormControl key={parameter} fullWidth required>
+                      <InputLabel id={labelId}>{parameter}</InputLabel>
+                      <Select
+                        labelId={labelId}
+                        label={parameter}
+                        value={parameters[parameter] ?? ''}
+                        onChange={(event) => setParameters((current) => ({
+                          ...current,
+                          [parameter]: event.target.value,
+                        }))}
+                        autoFocus={index === 0}
+                      >
+                        {options.map((option) => (
+                          <MenuItem key={option} value={option}>
+                            {option}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )
+                })}
               </Stack>
             ) : (
               <Typography color="text.secondary">
