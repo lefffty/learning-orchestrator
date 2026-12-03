@@ -5,12 +5,12 @@ from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response
 
+import app.api.v1.applications as applications_api
 import app.api.v1.auth as auth_api
 import app.api.v1.courses as courses_api
+import app.api.v1.lessons as lessons_api
 import app.api.v1.persons as persons_api
 import app.api.v1.roles as roles_api
-import app.api.v1.applications as applications_api
-
 from app.core.logging_config import request_id_var, setup_logger
 from app.db.init import init_db
 
@@ -31,6 +31,7 @@ app.include_router(persons_api.router)
 app.include_router(roles_api.router)
 app.include_router(courses_api.router)
 app.include_router(applications_api.router)
+app.include_router(lessons_api.router)
 
 
 @app.middleware("http")

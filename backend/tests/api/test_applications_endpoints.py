@@ -155,7 +155,7 @@ class TestApplicationsEndpoints:
     async def test_update_application_as_admin(
         self, client: AsyncClient, admin_token: str, db_session
     ):
-        app = ApplicationFactory(agreed_price="100.00")
+        app = ApplicationFactory(agreed_price="100.00", verified=False)
         await db_session.flush()
 
         headers = {"Authorization": f"Bearer {admin_token}"}
