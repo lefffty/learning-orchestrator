@@ -8,6 +8,9 @@ import {
   Toolbar,
   Typography,
 } from '@mui/material'
+import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
+import EventNoteOutlinedIcon from '@mui/icons-material/EventNoteOutlined'
+import ListAltRoundedIcon from '@mui/icons-material/ListAltRounded'
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
 import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
@@ -42,22 +45,43 @@ function MainNavigation() {
           <Avatar sx={{ bgcolor: 'primary.main', width: 38, height: 38 }}>
             <SchoolRoundedIcon fontSize="small" />
           </Avatar>
-          <Typography fontWeight={700}>Учебный процесс</Typography>
+          <Typography fontWeight={700} sx={{ display: { xs: 'none', sm: 'block' } }}>
+            Учебный процесс
+          </Typography>
         </Stack>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1.5 } }}>
           <Button
             component={RouterLink}
             to="/dashboard"
+            startIcon={<DashboardOutlinedIcon />}
             color={location.pathname === '/dashboard' ? 'primary' : 'inherit'}
+            aria-label="Главная"
           >
-            Главная
+            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+              Главная
+            </Box>
           </Button>
           <Button
             component={RouterLink}
             to="/applications"
+            startIcon={<ListAltRoundedIcon />}
             color={location.pathname.startsWith('/applications') ? 'primary' : 'inherit'}
+            aria-label="Реестр заявок"
           >
-            Реестр заявок
+            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+              Реестр заявок
+            </Box>
+          </Button>
+          <Button
+            component={RouterLink}
+            to="/lessons"
+            startIcon={<EventNoteOutlinedIcon />}
+            color={location.pathname.startsWith('/lessons') ? 'primary' : 'inherit'}
+            aria-label="Занятия"
+          >
+            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+              Занятия
+            </Box>
           </Button>
           <Button
             onClick={handleLogout}
