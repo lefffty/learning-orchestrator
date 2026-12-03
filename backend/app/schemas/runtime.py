@@ -1,0 +1,51 @@
+from datetime import datetime
+from typing import Optional
+
+from pydantic import BaseModel
+
+
+class ProcessCreate(BaseModel):
+    application_id: int
+    type_process_id: int
+
+
+class WorkflowActionCreate(BaseModel):
+    decision_id: int
+    parameters: dict[str, str | int | float | bool | None]
+
+
+class ProcessStateResponse(BaseModel):
+    process_state_id: int
+    state_id: int
+    name: str
+    short_name: str
+    beginning_flag: bool
+    ending_flag: bool
+
+
+class ProcessResponse(BaseModel):
+    process_id: int
+    type_process_id: int
+    application_id: int
+    created_at: datetime
+    current_state: Optional[ProcessStateResponse] = None
+
+
+class TrajectoryResponse(BaseModel):
+    trajectory_id: int
+    process_id: int
+    process_state_id: int
+    state_id: int
+    state_name: str
+    decision_id: int
+    person_id: int
+    position_number: int
+    entered_at: datetime
+    decision_time: datetime
+
+
+class WorkflowActionResponse(BaseModel):
+    process_id: int
+    previous_process_state_id: int
+    current_state: ProcessStateResponse
+    trajectory: TrajectoryResponse
