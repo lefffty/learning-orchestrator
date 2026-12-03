@@ -1,8 +1,9 @@
 from typing import List, Optional
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, exists, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.process import Process
 from app.models.type_process import TypeProcess
 from app.schemas.type_process import TypeProcessCreate, TypeProcessUpdate
 
@@ -27,6 +28,11 @@ class TypeProcessRepository:
         stmt = select(TypeProcess).where(TypeProcess.type_process_id == process_id)
         result = await self._db.execute(stmt)
         return result.scalar_one_or_none()
+
+    async def has_instances(self, process_id: int) -> bool:
+        stmt = select(exists().where(Process.type_process_id == process_id))
+        result = await self._db.execute(stmt)
+        return result.scalar_one()
 
     async def create(self, data: TypeProcessCreate) -> TypeProcess:
         process = TypeProcess(

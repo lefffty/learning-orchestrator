@@ -11,6 +11,7 @@ import {
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
 import EventNoteOutlinedIcon from '@mui/icons-material/EventNoteOutlined'
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
+import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined'
 import ListAltRoundedIcon from '@mui/icons-material/ListAltRounded'
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
 import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded'
@@ -44,11 +45,49 @@ function MainNavigation() {
   return (
     <AppBar position="static" color="inherit" elevation={0}>
       <Toolbar className="dashboard-toolbar">
-        <Stack direction="row" spacing={1.2} alignItems="center">
-          <Avatar sx={{ bgcolor: 'primary.main', width: 38, height: 38 }}>
+        <Stack
+          component={RouterLink}
+          to="/dashboard"
+          aria-label="На главную страницу приложения"
+          direction="row"
+          spacing={1.2}
+          alignItems="center"
+          sx={{
+            color: 'inherit',
+            textDecoration: 'none',
+            borderRadius: 2,
+            '&:focus-visible': {
+              outline: '2px solid',
+              outlineColor: 'primary.main',
+              outlineOffset: 4,
+            },
+          }}
+        >
+          <Avatar
+            sx={{
+              background: 'linear-gradient(135deg, #5143b5 0%, #8878f3 100%)',
+              boxShadow: '0 4px 12px rgba(81, 67, 181, 0.24)',
+              width: 40,
+              height: 40,
+            }}
+          >
             <SchoolRoundedIcon fontSize="small" />
           </Avatar>
-          <Typography fontWeight={700} sx={{ display: { xs: 'none', sm: 'block' } }}>
+          <Typography
+            fontWeight={800}
+            sx={{
+              display: { xs: 'none', sm: 'flex' },
+              alignItems: 'center',
+              minHeight: 40,
+              lineHeight: 1,
+              fontSize: '1.05rem',
+              letterSpacing: '-0.035em',
+              background: 'linear-gradient(90deg, #403692 0%, #6658d3 100%)',
+              backgroundClip: 'text',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+            }}
+          >
             Учебный процесс
           </Typography>
         </Stack>
@@ -96,6 +135,19 @@ function MainNavigation() {
             >
               <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
                 Пользователи
+              </Box>
+            </Button>
+          )}
+          {isAdmin && (
+            <Button
+              component={RouterLink}
+              to="/templates"
+              startIcon={<AccountTreeOutlinedIcon />}
+              color={location.pathname.startsWith('/templates') ? 'primary' : 'inherit'}
+              aria-label="Шаблоны процессов"
+            >
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                Шаблоны
               </Box>
             </Button>
           )}

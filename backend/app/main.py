@@ -15,6 +15,7 @@ import app.api.v1.predicates as predicates_api
 import app.api.v1.roles as roles_api
 import app.api.v1.runtime as runtime_api
 import app.api.v1.templates as templates_api
+import app.api.v1.template_catalog as template_catalog_api
 from app.core.logging_config import request_id_var, setup_logger
 from app.db.init import init_db
 
@@ -38,6 +39,8 @@ app.include_router(applications_api.router)
 app.include_router(lessons_api.router)
 app.include_router(payments_api.router)
 app.include_router(templates_api.router)
+app.include_router(template_catalog_api.states_router)
+app.include_router(template_catalog_api.decisions_router)
 app.include_router(predicates_api.router)
 app.include_router(runtime_api.instances_router)
 app.include_router(runtime_api.actions_router)
