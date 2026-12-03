@@ -6,7 +6,6 @@ import {
   Container,
   Typography,
 } from '@mui/material'
-import MainNavigation from '../components/MainNavigation.jsx'
 import api, { getApiErrorMessage } from '../api/client.js'
 import ProfileDetails from './ProfileDetails.jsx'
 import ProfileForm from './ProfileForm.jsx'
@@ -85,7 +84,6 @@ function ProfilePage() {
 
   return (
     <Box className="dashboard-page profile-page">
-      <MainNavigation />
       <Container maxWidth="md" sx={{ py: { xs: 3, md: 5 } }}>
         <Typography variant="overline" color="primary.main">
           ЛИЧНЫЙ КАБИНЕТ

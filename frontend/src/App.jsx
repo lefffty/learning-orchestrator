@@ -1,5 +1,6 @@
 import { CssBaseline, ThemeProvider, createTheme } from '@mui/material'
 import { Navigate, Route, Routes } from 'react-router-dom'
+import AuthenticatedLayout from './components/AuthenticatedLayout.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { useAuth } from './context/useAuth.js'
 import AuthPage from './pages/AuthPage.jsx'
@@ -48,45 +49,19 @@ function AppRoutes() {
         element={token ? <Navigate to="/dashboard" replace /> : <AuthPage mode="register" />}
       />
       <Route
-        path="/dashboard"
-        element={token ? <DashboardPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/applications"
-        element={token ? <ApplicationsPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/courses"
-        element={token ? <CoursesPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/lessons"
-        element={token ? <LessonsPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/payments"
-        element={token ? <PaymentsPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/profile"
-        element={token ? <ProfilePage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/users"
-        element={token ? <UsersPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/templates"
-        element={token ? <ProcessTemplatesPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/processes"
-        element={token ? <ProcessInstancesPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/processes/:processId"
-        element={token ? <ProcessDetailsPage /> : <Navigate to="/login" replace />}
-      />
+        element={token ? <AuthenticatedLayout /> : <Navigate to="/login" replace />}
+      >
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/applications" element={<ApplicationsPage />} />
+        <Route path="/courses" element={<CoursesPage />} />
+        <Route path="/lessons" element={<LessonsPage />} />
+        <Route path="/payments" element={<PaymentsPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/users" element={<UsersPage />} />
+        <Route path="/templates" element={<ProcessTemplatesPage />} />
+        <Route path="/processes" element={<ProcessInstancesPage />} />
+        <Route path="/processes/:processId" element={<ProcessDetailsPage />} />
+      </Route>
       <Route path="*" element={<HomeRedirect />} />
     </Routes>
   )

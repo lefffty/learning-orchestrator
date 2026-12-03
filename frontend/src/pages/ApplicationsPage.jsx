@@ -32,7 +32,6 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import LibraryAddRoundedIcon from '@mui/icons-material/LibraryAddRounded'
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
-import MainNavigation from '../components/MainNavigation.jsx'
 import api, { getApiErrorMessage } from '../api/client.js'
 import formatCurrency from '../utils/formatCurrency.js'
 import './ApplicationsPage.css'
@@ -345,7 +344,6 @@ function ApplicationsPage() {
 
   return (
     <Box className="dashboard-page applications-page">
-      <MainNavigation />
       <Container maxWidth="xl" sx={{ py: { xs: 3, md: 5 } }}>
         <Stack
           className="applications-heading"

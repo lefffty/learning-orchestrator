@@ -269,4 +269,26 @@ describe('пользовательский путь', () => {
     })
     expect(await screen.findByText(updatedProfile.full_name)).toBeInTheDocument()
   })
+
+  it('сохраняет навигацию при переходах между защищёнными страницами', async () => {
+    sessionStorage.setItem('access_token', 'test-access-token')
+    mockAuthenticatedGet({ roles: [{ role_id: 1, name: 'admin' }] })
+
+    renderApp('/dashboard')
+
+    expect(await screen.findByRole('link', { name: 'Шаблоны процессов' }))
+      .toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: 'Профиль' }))
+
+    expect(await screen.findByRole('heading', {
+      name: 'Профиль пользователя',
+    })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(api.get.mock.calls.filter(
+        ([path]) => path === `/persons/${profile.person_id}`,
+      )).toHaveLength(1)
+    })
+    expect(screen.getByRole('link', { name: 'Шаблоны процессов' }))
+      .toBeInTheDocument()
+  })
 })

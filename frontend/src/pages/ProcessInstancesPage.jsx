@@ -21,7 +21,6 @@ import {
 import { useNavigate } from 'react-router-dom'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
-import MainNavigation from '../components/MainNavigation.jsx'
 import api, { getApiErrorMessage } from '../api/client.js'
 import ProcessTable from './processes/ProcessTable.jsx'
 import './ProcessInstancesPage.css'
@@ -153,7 +152,6 @@ function ProcessInstancesPage() {
 
   return (
     <Box className="dashboard-page process-instances-page">
-      <MainNavigation />
       <Container maxWidth="xl" sx={{ py: { xs: 3, md: 5 } }}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}

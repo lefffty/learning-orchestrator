@@ -10,7 +10,6 @@ import {
 } from '@mui/material'
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded'
 import { Link as RouterLink, useParams } from 'react-router-dom'
-import MainNavigation from '../components/MainNavigation.jsx'
 import api, { getApiErrorMessage } from '../api/client.js'
 import ProcessDetails from './processes/ProcessDetails.jsx'
 import ProcessTrajectory from './processes/ProcessTrajectory.jsx'
@@ -70,7 +69,6 @@ function ProcessDetailsPageContent({ processId }) {
 
   return (
     <Box className="dashboard-page process-instances-page">
-      <MainNavigation />
       <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
         <Button
           component={RouterLink}

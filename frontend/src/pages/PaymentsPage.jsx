@@ -10,7 +10,6 @@ import {
 } from '@mui/material'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
-import MainNavigation from '../components/MainNavigation.jsx'
 import api, { getApiErrorMessage } from '../api/client.js'
 import { useAdminAccess } from '../hooks/useAdminAccess.js'
 import PaymentForm from './payments/PaymentForm.jsx'
@@ -149,7 +148,6 @@ function PaymentsPage() {
 
   return (
     <Box className="dashboard-page payments-page">
-      <MainNavigation />
       <Container maxWidth="xl" sx={{ py: { xs: 3, md: 5 } }}>
         <Stack
           className="payments-heading"

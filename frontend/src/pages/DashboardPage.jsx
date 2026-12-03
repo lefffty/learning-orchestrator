@@ -7,13 +7,10 @@ import {
   Typography,
 } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'
-import MainNavigation from '../components/MainNavigation.jsx'
 
 function DashboardPage() {
   return (
     <Box className="dashboard-page">
-      <MainNavigation />
-
       <Container maxWidth="md" sx={{ py: { xs: 5, md: 9 } }}>
         <Paper className="welcome-card" elevation={0}>
           <Typography variant="overline" color="primary.main">

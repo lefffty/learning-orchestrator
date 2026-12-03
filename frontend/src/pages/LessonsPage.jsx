@@ -10,7 +10,6 @@ import {
 } from '@mui/material'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
-import MainNavigation from '../components/MainNavigation.jsx'
 import api, { getApiErrorMessage } from '../api/client.js'
 import LessonForm from './lessons/LessonForm.jsx'
 import LessonResultForm from './lessons/LessonResultForm.jsx'
@@ -221,7 +220,6 @@ function LessonsPage() {
 
   return (
     <Box className="dashboard-page lessons-page">
-      <MainNavigation />
       <Container maxWidth="xl" sx={{ py: { xs: 3, md: 5 } }}>
         <Stack
           className="lessons-heading"
