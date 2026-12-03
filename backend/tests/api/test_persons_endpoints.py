@@ -2,9 +2,112 @@ from httpx import AsyncClient
 from sqlalchemy import select
 
 from app.models.person import Person
+from tests.factories.person_role import PersonRoleFactory
+from tests.factories.role import RoleFactory
 
 
 class TestPersonsEndpoints:
+    async def test_replace_person_roles_as_admin(
+        self,
+        client: AsyncClient,
+        admin_token: str,
+        regular_user: Person,
+        teacher_role,
+    ):
+        headers = {"Authorization": f"Bearer {admin_token}"}
+        response = await client.put(
+            f"/persons/{regular_user.person_id}/roles",
+            json={"role_ids": [teacher_role.role_id]},
+            headers=headers,
+        )
+
+        assert response.status_code == 200, response.json()
+        assert response.json()["roles"] == [
+            {"role_id": teacher_role.role_id, "name": teacher_role.name}
+        ]
+
+    async def test_replace_person_roles_removes_unselected_roles(
+        self,
+        client: AsyncClient,
+        admin_token: str,
+        regular_user: Person,
+        teacher_role,
+        db_session,
+    ):
+        student_role = RoleFactory(name="student")
+        await db_session.flush()
+        PersonRoleFactory(person=regular_user, role=student_role)
+        PersonRoleFactory(person=regular_user, role=teacher_role)
+        await db_session.flush()
+
+        headers = {"Authorization": f"Bearer {admin_token}"}
+        response = await client.put(
+            f"/persons/{regular_user.person_id}/roles",
+            json={"role_ids": [teacher_role.role_id]},
+            headers=headers,
+        )
+
+        assert response.status_code == 200, response.json()
+        assert response.json()["roles"] == [
+            {"role_id": teacher_role.role_id, "name": teacher_role.name}
+        ]
+
+    async def test_replace_person_roles_as_non_admin(
+        self, client: AsyncClient, user_token: str, regular_user: Person
+    ):
+        headers = {"Authorization": f"Bearer {user_token}"}
+        response = await client.put(
+            f"/persons/{regular_user.person_id}/roles",
+            json={"role_ids": [1]},
+            headers=headers,
+        )
+
+        assert response.status_code == 403
+
+    async def test_replace_person_roles_rejects_missing_role(
+        self, client: AsyncClient, admin_token: str, regular_user: Person
+    ):
+        headers = {"Authorization": f"Bearer {admin_token}"}
+        response = await client.put(
+            f"/persons/{regular_user.person_id}/roles",
+            json={"role_ids": [99999]},
+            headers=headers,
+        )
+
+        assert response.status_code == 404
+
+    async def test_replace_person_roles_rejects_duplicate_role_ids(
+        self,
+        client: AsyncClient,
+        admin_token: str,
+        regular_user: Person,
+        teacher_role,
+    ):
+        headers = {"Authorization": f"Bearer {admin_token}"}
+        response = await client.put(
+            f"/persons/{regular_user.person_id}/roles",
+            json={"role_ids": [teacher_role.role_id, teacher_role.role_id]},
+            headers=headers,
+        )
+
+        assert response.status_code == 422
+
+    async def test_replace_person_roles_cannot_remove_last_admin(
+        self,
+        client: AsyncClient,
+        admin_token: str,
+        admin_user: Person,
+        teacher_role,
+    ):
+        headers = {"Authorization": f"Bearer {admin_token}"}
+        response = await client.put(
+            f"/persons/{admin_user.person_id}/roles",
+            json={"role_ids": [teacher_role.role_id]},
+            headers=headers,
+        )
+
+        assert response.status_code == 409
+
     async def test_get_persons_as_admin(
         self, client: AsyncClient, admin_token: str, admin_user: Person, regular_user: Person
     ):

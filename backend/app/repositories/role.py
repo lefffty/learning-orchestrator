@@ -1,6 +1,6 @@
 from typing import List, Optional
 
-from sqlalchemy import delete, exists, select, update
+from sqlalchemy import delete, exists, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.person_role import PersonRole
@@ -26,6 +26,11 @@ class RoleRepository:
         stmt = select(Role).where(Role.role_id == role_id)
         result = await self._db.execute(stmt)
         return result.scalar_one_or_none()
+
+    async def get_existing_ids(self, role_ids: list[int]) -> set[int]:
+        stmt = select(Role.role_id).where(Role.role_id.in_(role_ids))
+        result = await self._db.execute(stmt)
+        return set(result.scalars().all())
 
     async def get_by_name(self, name: str) -> Optional[Role]:
         stmt = select(Role).where(Role.name == name)
@@ -62,5 +67,12 @@ class RoleRepository:
 
     async def has_persons(self, role_id: int) -> bool:
         stmt = select(exists().where(PersonRole.role_id == role_id))
+        result = await self._db.execute(stmt)
+        return result.scalar_one()
+
+    async def count_persons(self, role_id: int) -> int:
+        stmt = select(func.count()).select_from(PersonRole).where(
+            PersonRole.role_id == role_id
+        )
         result = await self._db.execute(stmt)
         return result.scalar_one()

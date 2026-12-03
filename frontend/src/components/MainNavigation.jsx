@@ -10,17 +10,20 @@ import {
 } from '@mui/material'
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
 import EventNoteOutlinedIcon from '@mui/icons-material/EventNoteOutlined'
+import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import ListAltRoundedIcon from '@mui/icons-material/ListAltRounded'
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
 import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth.js'
 import { getApiErrorMessage } from '../api/client.js'
+import { useAdminAccess } from '../hooks/useAdminAccess.js'
 
 function MainNavigation() {
   const { logout } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
+  const { isAdmin } = useAdminAccess()
   const [loggingOut, setLoggingOut] = useState(false)
 
   async function handleLogout() {
@@ -83,6 +86,19 @@ function MainNavigation() {
               Занятия
             </Box>
           </Button>
+          {isAdmin && (
+            <Button
+              component={RouterLink}
+              to="/users"
+              startIcon={<GroupsOutlinedIcon />}
+              color={location.pathname.startsWith('/users') ? 'primary' : 'inherit'}
+              aria-label="Пользователи и роли"
+            >
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                Пользователи
+              </Box>
+            </Button>
+          )}
           <Button
             onClick={handleLogout}
             disabled={loggingOut}

@@ -78,6 +78,22 @@ class UserRepository:
         await self._db.flush()
         return result.scalar_one_or_none()
 
+    async def replace_roles(self, person_id: int, role_ids: set[int]) -> Optional[User]:
+        person = await self.get_by_id(person_id)
+        if person is None:
+            return None
+
+        current_roles = {person_role.role_id for person_role in person.person_roles}
+        for person_role in list(person.person_roles):
+            if person_role.role_id not in role_ids:
+                person.person_roles.remove(person_role)
+
+        for role_id in role_ids - current_roles:
+            person.person_roles.append(UserRole(person_id=person_id, role_id=role_id))
+
+        await self._db.flush()
+        return await self.get_by_id(person_id)
+
     async def delete(self, person_id: int) -> bool:
         stmt = delete(User).where(User.person_id == person_id)
         result = await self._db.execute(stmt)
