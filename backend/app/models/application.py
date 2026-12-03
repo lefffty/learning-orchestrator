@@ -15,8 +15,8 @@ class Application(Base):
 
     application_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     student_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("person.person_id"), nullable=False)
-    teacher_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("person.person_id"), nullable=False)
-    admin_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("person.person_id"), nullable=False)
+    teacher_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("person.person_id"), nullable=True)
+    admin_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("person.person_id"), nullable=True)
     course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("course.course_id"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     verified: Mapped[bool] = mapped_column(Boolean, nullable=False)

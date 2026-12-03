@@ -203,3 +203,27 @@ async def user_token(regular_user: User, db_session: AsyncSession) -> str:
 @pytest_asyncio.fixture
 async def other_user_token(other_user: User, db_session: AsyncSession) -> str:
     return _make_token(other_user, db_session)
+
+
+@pytest_asyncio.fixture
+async def teacher_role(db_session: AsyncSession) -> Role:
+    result = await db_session.execute(select(Role).where(Role.name == "teacher"))
+    role = result.scalar_one_or_none()
+    if not role:
+        role = RoleFactory(name="teacher")
+        await db_session.flush()
+    return role
+
+
+@pytest_asyncio.fixture
+async def teacher_user(db_session: AsyncSession, teacher_role: Role) -> User:
+    user = UserFactory()
+    await db_session.flush()
+    UserRoleFactory(person=user, role=teacher_role)
+    await db_session.flush()
+    return user
+
+
+@pytest_asyncio.fixture
+async def teacher_token(teacher_user: User, db_session: AsyncSession) -> str:
+    return _make_token(teacher_user, db_session)

@@ -5,7 +5,6 @@ from tests.factories.person import PersonFactory
 from tests.factories.person_role import PersonRoleFactory
 from tests.factories.role import RoleFactory
 
-
 pytestmark = pytest.mark.asyncio
 
 

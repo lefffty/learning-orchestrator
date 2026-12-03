@@ -6,7 +6,6 @@ from httpx import AsyncClient
 from tests.factories.application import ApplicationFactory
 from tests.factories.course import CourseFactory
 
-
 VALID_PAYLOAD = {
     "name": "Python Basics",
     "description": "Intro course",

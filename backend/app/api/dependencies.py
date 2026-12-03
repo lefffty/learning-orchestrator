@@ -11,6 +11,8 @@ from app.core.auth import auth
 from app.core.security import get_crypt_context
 from app.db.engine import AsyncSessionLocal
 from app.db.session import get_session
+from app.models.application import Application
+from app.repositories.application import ApplicationRepository
 from app.repositories.role import RoleRepository
 from app.repositories.user import UserRepository
 
@@ -96,6 +98,54 @@ def require_auth() -> Callable:
     return dependency
 
 
+def require_application_participant():
+    async def dependency(
+        token: TokenPayloadDependency,
+        db: DatabaseDependency,
+        request: Request,
+    ) -> Application:
+        if not token or not token.sub:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Требуется аутентификация",
+            )
+
+        requester_id = int(token.sub)
+        application_id = int(request.path_params["application_id"])
+
+        application = await ApplicationRepository(db).get_by_id(application_id)
+        if application is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Заявка не найдена",
+            )
+
+        if requester_id in (
+            application.student_id,
+            application.teacher_id,
+            application.admin_id,
+        ):
+            return application
+
+        if await _is_admin(requester_id, db):
+            return application
+
+        logger.warning(
+            "Отказано в доступе к заявке id=%d: requester_id=%d",
+            application_id, requester_id,
+            extra={"user_id": requester_id},
+        )
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Недостаточно прав",
+        )
+
+    return dependency
+
+
+RequireApplicationAccess = Annotated[
+    Application, Depends(require_application_participant())
+]
 RequireAdmin = Annotated[int, Depends(require_admin())]
 RequireSelfOrAdmin = Annotated[int, Depends(require_self_or_admin())]
 RequireAuth = Annotated[int, Depends(require_auth())]

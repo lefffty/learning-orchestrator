@@ -3,8 +3,7 @@ import logging
 from fastapi import HTTPException, status
 from fastapi.routing import APIRouter
 
-from app.api.dependencies import (DatabaseDependency, RequireAdmin,
-                                  RequireAuth)
+from app.api.dependencies import DatabaseDependency, RequireAdmin, RequireAuth
 from app.repositories.course import CourseRepository
 from app.schemas.course import CourseCreate, CourseResponse, CourseUpdate
 
