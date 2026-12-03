@@ -26,9 +26,19 @@ class ProcessStateResponse(BaseModel):
 class ProcessResponse(BaseModel):
     process_id: int
     type_process_id: int
+    type_process_name: Optional[str] = None
     application_id: int
     created_at: datetime
     current_state: Optional[ProcessStateResponse] = None
+
+
+class ProcessInstanceListItem(BaseModel):
+    process_id: int
+    type_process_id: int
+    type_process_name: str
+    application_id: int
+    created_at: datetime
+    current_state: ProcessStateResponse
 
 
 class TrajectoryResponse(BaseModel):
@@ -42,6 +52,14 @@ class TrajectoryResponse(BaseModel):
     position_number: int
     entered_at: datetime
     decision_time: datetime
+    decision_name: Optional[str] = None
+    person_name: Optional[str] = None
+
+
+class AvailableWorkflowAction(BaseModel):
+    decision_id: int
+    decision_name: str
+    required_parameters: list[str]
 
 
 class WorkflowActionResponse(BaseModel):

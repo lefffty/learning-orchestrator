@@ -13,7 +13,9 @@ from app.models.process import Process
 from app.models.process_state import ProcessState
 from app.repositories.process import ProcessRepository
 from app.schemas.runtime import (
+    AvailableWorkflowAction,
     ProcessCreate,
+    ProcessInstanceListItem,
     ProcessResponse,
     ProcessStateResponse,
     TrajectoryResponse,
@@ -25,6 +27,51 @@ logger = logging.getLogger(__name__)
 
 instances_router = APIRouter(prefix="/process-instances", tags=["process-instances"])
 actions_router = APIRouter(prefix="/workflow-actions", tags=["workflow-actions"])
+
+
+@instances_router.get(
+    "/",
+    response_model=list[ProcessInstanceListItem],
+    status_code=status.HTTP_200_OK,
+)
+async def get_process_instances(
+    db: DatabaseDependency,
+    requester_id: RequireAuth,
+    skip: int = 0,
+    limit: int = 100,
+):
+    repo = ProcessRepository(db)
+    is_admin = await _is_admin(requester_id, db)
+    rows = await repo.get_all(
+        requester_id=requester_id,
+        is_admin=is_admin,
+        skip=skip,
+        limit=limit,
+    )
+    processes = [process for process, _ in rows]
+    current_states = await repo.get_current_states(processes)
+    if len(current_states) != len(processes):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Для каждого процесса должен быть настроен ровно один начальный статус",
+        )
+
+    logger.info(
+        "Пользователь id=%d запросил реестр процессов",
+        requester_id,
+        extra={"user_id": requester_id},
+    )
+    return [
+        ProcessInstanceListItem(
+            process_id=process.process_id,
+            type_process_id=process.type_process_id,
+            type_process_name=type_process.name,
+            application_id=process.application_id,
+            created_at=process.created_at,
+            current_state=_state_response(current_states[process.process_id]),
+        )
+        for process, type_process in rows
+    ]
 
 
 def _state_response(process_state: ProcessState) -> ProcessStateResponse:
@@ -88,11 +135,14 @@ async def _ensure_process_access(
 
 
 def _process_response(
-    process: Process, current_state: ProcessState
+    process: Process,
+    current_state: ProcessState,
+    type_process_name: str | None = None,
 ) -> ProcessResponse:
     return ProcessResponse(
         process_id=process.process_id,
         type_process_id=process.type_process_id,
+        type_process_name=type_process_name,
         application_id=process.application_id,
         created_at=process.created_at,
         current_state=_state_response(current_state),
@@ -226,7 +276,7 @@ async def create_process_instance(
         data.application_id,
         extra={"user_id": requester_id},
     )
-    return _process_response(process, initial_states[0])
+    return _process_response(process, initial_states[0], type_process.name)
 
 
 @instances_router.get(
@@ -246,7 +296,12 @@ async def get_process_instance(
         )
     await _ensure_process_access(repo, process, requester_id, db)
     current_state = await _get_current_state(repo, process)
-    return _process_response(process, current_state)
+    type_process = await repo.get_type_process(process.type_process_id)
+    return _process_response(
+        process,
+        current_state,
+        type_process.name if type_process is not None else None,
+    )
 
 
 @instances_router.get(
@@ -277,9 +332,64 @@ async def get_process_trajectory(
             position_number=trajectory.position_number,
             entered_at=trajectory.entered_at,
             decision_time=trajectory.decision_time,
+            decision_name=decision.name,
+            person_name=person.full_name,
         )
-        for trajectory, state in await repo.get_trajectory(process_id)
+        for trajectory, state, decision, person in await repo.get_trajectory(process_id)
     ]
+
+
+@instances_router.get(
+    "/{process_id}/available-actions",
+    response_model=list[AvailableWorkflowAction],
+    status_code=status.HTTP_200_OK,
+)
+async def get_available_workflow_actions(
+    process_id: int,
+    db: DatabaseDependency,
+    requester_id: RequireAuth,
+):
+    repo = ProcessRepository(db)
+    process = await repo.get_by_id(process_id)
+    if process is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Экземпляр процесса не найден",
+        )
+    await _ensure_process_access(repo, process, requester_id, db)
+
+    current_state = await _get_current_state(repo, process)
+    if current_state.ending_flag:
+        return []
+
+    requester_roles = await repo.get_person_role_ids(requester_id)
+    decisions = await repo.get_available_decisions(
+        current_state.process_state_id,
+        requester_roles,
+    )
+    if not decisions:
+        return []
+
+    formulas = await repo.get_function_predicates(current_state.func_id)
+    actions = []
+    for decision in decisions:
+        decision_formulas = [
+            predicate
+            for _, predicate in formulas
+            if predicate.decision_id == decision.decision_id
+        ]
+        if not decision_formulas:
+            continue
+        actions.append(
+            AvailableWorkflowAction(
+                decision_id=decision.decision_id,
+                decision_name=decision.name,
+                required_parameters=sorted(
+                    {predicate.parameter_code for predicate in decision_formulas}
+                ),
+            )
+        )
+    return actions
 
 
 @actions_router.post(
@@ -371,6 +481,7 @@ async def execute_workflow_action(
         entered_at=now,
         decision_time=now,
     )
+    person_name = await repo.get_person_name(requester_id)
     logger.info(
         "Пользователь id=%d выполнил решение id=%d в процессе id=%d",
         requester_id,
@@ -393,5 +504,7 @@ async def execute_workflow_action(
             position_number=trajectory.position_number,
             entered_at=trajectory.entered_at,
             decision_time=trajectory.decision_time,
+            decision_name=decision.name,
+            person_name=person_name,
         ),
     )

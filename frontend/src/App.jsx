@@ -8,6 +8,8 @@ import DashboardPage from './pages/DashboardPage.jsx'
 import LessonsPage from './pages/LessonsPage.jsx'
 import UsersPage from './pages/UsersPage.jsx'
 import ProcessTemplatesPage from './pages/ProcessTemplatesPage.jsx'
+import ProcessInstancesPage from './pages/ProcessInstancesPage.jsx'
+import ProcessDetailsPage from './pages/ProcessDetailsPage.jsx'
 
 const theme = createTheme({
   palette: {
@@ -61,6 +63,14 @@ function AppRoutes() {
       <Route
         path="/templates"
         element={token ? <ProcessTemplatesPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/processes"
+        element={token ? <ProcessInstancesPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/processes/:processId"
+        element={token ? <ProcessDetailsPage /> : <Navigate to="/login" replace />}
       />
       <Route path="*" element={<HomeRedirect />} />
     </Routes>

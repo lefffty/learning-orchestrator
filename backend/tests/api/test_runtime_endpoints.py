@@ -98,6 +98,48 @@ class TestProcessInstancesEndpoints:
         assert trajectory_response.status_code == 200
         assert trajectory_response.json() == []
 
+    async def test_list_process_instances_is_scoped_and_includes_current_state(
+        self,
+        client: AsyncClient,
+        user_token: str,
+        regular_user: Person,
+        other_user: Person,
+        db_session,
+    ):
+        visible_application = ApplicationFactory(student=regular_user)
+        visible_template = TypeProcessFactory(is_published=True)
+        visible_state = ProcessStateFactory(
+            type_process=visible_template,
+            beginning_flag=True,
+        )
+        visible_process = ProcessFactory(
+            type_process=visible_template,
+            application=visible_application,
+        )
+
+        hidden_application = ApplicationFactory(student=other_user)
+        hidden_template = TypeProcessFactory(is_published=True)
+        ProcessStateFactory(type_process=hidden_template, beginning_flag=True)
+        ProcessFactory(
+            type_process=hidden_template,
+            application=hidden_application,
+        )
+        await db_session.flush()
+
+        response = await client.get(
+            "/process-instances/",
+            headers={"Authorization": f"Bearer {user_token}"},
+        )
+
+        assert response.status_code == 200
+        assert [item["process_id"] for item in response.json()] == [
+            visible_process.process_id
+        ]
+        assert response.json()[0]["current_state"]["process_state_id"] == (
+            visible_state.process_state_id
+        )
+        assert response.json()[0]["type_process_name"]
+
     async def test_get_process_for_other_user_forbidden(
         self, client: AsyncClient, other_user_token: str, db_session
     ):
@@ -195,6 +237,8 @@ class TestWorkflowActionsEndpoints:
         assert body["trajectory"]["position_number"] == 1
         assert body["trajectory"]["decision_id"] == decision.decision_id
         assert body["trajectory"]["person_id"] == teacher_user.person_id
+        assert body["trajectory"]["decision_name"] == decision.name
+        assert body["trajectory"]["person_name"] == teacher_user.full_name
 
         trajectory_response = await client.get(
             f"/process-instances/{process.process_id}/trajectory",
@@ -211,6 +255,84 @@ class TestWorkflowActionsEndpoints:
         assert process_response.json()["current_state"]["process_state_id"] == (
             end_state.process_state_id
         )
+
+    async def test_available_actions_include_only_allowed_decisions_and_parameters(
+        self,
+        client: AsyncClient,
+        teacher_token: str,
+        teacher_user: Person,
+        teacher_role,
+        other_user_token: str,
+        db_session,
+    ):
+        application = ApplicationFactory(teacher=teacher_user)
+        template = TypeProcessFactory(is_published=True)
+        start_type_state = TypeStateFactory()
+        end_type_state = TypeStateFactory()
+        function = FunctFactory()
+        start_state = ProcessStateFactory(
+            type_process=template,
+            state=start_type_state,
+            func=function,
+            beginning_flag=True,
+            ending_flag=False,
+        )
+        decision = TypeDecisionFactory(name="Продолжить")
+        RoleProcessStateFactory(process_state=start_state, role=teacher_role)
+        DecisionProcessStateFactory(
+            process_state=start_state,
+            decision=decision,
+        )
+        first_predicate = PredicatFactory(
+            state=end_type_state,
+            decision=decision,
+            parameter_code="LESSON_COUNT",
+            comparison_operator=">=",
+            expected_value="5",
+        )
+        second_predicate = PredicatFactory(
+            state=end_type_state,
+            decision=decision,
+            parameter_code="PAYMENT_CONFIRMED",
+            comparison_operator="==",
+            expected_value="true",
+        )
+        FormulaFactory(
+            func=function,
+            num_dis=1,
+            num_con=1,
+            predicate=first_predicate,
+        )
+        FormulaFactory(
+            func=function,
+            num_dis=1,
+            num_con=2,
+            predicate=second_predicate,
+        )
+        process = ProcessFactory(
+            type_process=template,
+            application=application,
+        )
+        await db_session.flush()
+
+        response = await client.get(
+            f"/process-instances/{process.process_id}/available-actions",
+            headers={"Authorization": f"Bearer {teacher_token}"},
+        )
+        forbidden_response = await client.get(
+            f"/process-instances/{process.process_id}/available-actions",
+            headers={"Authorization": f"Bearer {other_user_token}"},
+        )
+
+        assert response.status_code == 200
+        assert response.json() == [
+            {
+                "decision_id": decision.decision_id,
+                "decision_name": decision.name,
+                "required_parameters": ["LESSON_COUNT", "PAYMENT_CONFIRMED"],
+            }
+        ]
+        assert forbidden_response.status_code == 403
 
     async def test_execute_action_rejects_failed_predicate(
         self,

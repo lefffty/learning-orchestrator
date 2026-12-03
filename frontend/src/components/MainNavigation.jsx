@@ -14,6 +14,7 @@ import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined'
 import ListAltRoundedIcon from '@mui/icons-material/ListAltRounded'
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
+import PlayCircleOutlineRoundedIcon from '@mui/icons-material/PlayCircleOutlineRounded'
 import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth.js'
@@ -123,6 +124,17 @@ function MainNavigation() {
           >
             <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
               Занятия
+            </Box>
+          </Button>
+          <Button
+            component={RouterLink}
+            to="/processes"
+            startIcon={<PlayCircleOutlineRoundedIcon />}
+            color={location.pathname.startsWith('/processes') ? 'primary' : 'inherit'}
+            aria-label="Реестр процессов"
+          >
+            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+            Процессы
             </Box>
           </Button>
           {isAdmin && (
