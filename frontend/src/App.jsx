@@ -4,8 +4,10 @@ import { AuthProvider } from './context/AuthContext.jsx'
 import { useAuth } from './context/useAuth.js'
 import AuthPage from './pages/AuthPage.jsx'
 import ApplicationsPage from './pages/ApplicationsPage.jsx'
+import CoursesPage from './pages/courses/CoursesPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import LessonsPage from './pages/LessonsPage.jsx'
+import PaymentsPage from './pages/PaymentsPage.jsx'
 import UsersPage from './pages/UsersPage.jsx'
 import ProcessTemplatesPage from './pages/ProcessTemplatesPage.jsx'
 import ProcessInstancesPage from './pages/ProcessInstancesPage.jsx'
@@ -53,8 +55,16 @@ function AppRoutes() {
         element={token ? <ApplicationsPage /> : <Navigate to="/login" replace />}
       />
       <Route
+        path="/courses"
+        element={token ? <CoursesPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
         path="/lessons"
         element={token ? <LessonsPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/payments"
+        element={token ? <PaymentsPage /> : <Navigate to="/login" replace />}
       />
       <Route
         path="/users"

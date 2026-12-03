@@ -148,12 +148,14 @@ function AuthPage({ mode }) {
                     autoComplete="name"
                     required
                     fullWidth
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <PersonOutlineRoundedIcon fontSize="small" />
-                        </InputAdornment>
-                      ),
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <PersonOutlineRoundedIcon fontSize="small" />
+                          </InputAdornment>
+                        ),
+                      },
                     }}
                   />
                   <TextField
@@ -163,12 +165,14 @@ function AuthPage({ mode }) {
                     autoComplete="tel"
                     required
                     fullWidth
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <PhoneOutlinedIcon fontSize="small" />
-                        </InputAdornment>
-                      ),
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <PhoneOutlinedIcon fontSize="small" />
+                          </InputAdornment>
+                        ),
+                      },
                     }}
                   />
                   <TextField
@@ -177,12 +181,14 @@ function AuthPage({ mode }) {
                     placeholder="Например, математика"
                     required
                     fullWidth
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <SchoolRoundedIcon fontSize="small" />
-                        </InputAdornment>
-                      ),
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <SchoolRoundedIcon fontSize="small" />
+                          </InputAdornment>
+                        ),
+                      },
                     }}
                   />
                 </>
@@ -196,12 +202,14 @@ function AuthPage({ mode }) {
                 autoComplete="email"
                 required
                 fullWidth
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <AlternateEmailRoundedIcon fontSize="small" />
-                    </InputAdornment>
-                  ),
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <AlternateEmailRoundedIcon fontSize="small" />
+                      </InputAdornment>
+                    ),
+                  },
                 }}
               />
               <TextField
@@ -211,26 +219,28 @@ function AuthPage({ mode }) {
                 autoComplete={isRegister ? 'new-password' : 'current-password'}
                 required
                 fullWidth
-                inputProps={isRegister ? { minLength: 8 } : undefined}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <LockOutlinedIcon fontSize="small" />
-                    </InputAdornment>
-                  ),
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
-                        onClick={() => setShowPassword((visible) => !visible)}
-                        edge="end"
-                      >
-                        {showPassword
-                          ? <VisibilityOffOutlinedIcon fontSize="small" />
-                          : <VisibilityOutlinedIcon fontSize="small" />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
+                slotProps={{
+                  htmlInput: isRegister ? { minLength: 8 } : undefined,
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <LockOutlinedIcon fontSize="small" />
+                      </InputAdornment>
+                    ),
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
+                          onClick={() => setShowPassword((visible) => !visible)}
+                          edge="end"
+                        >
+                          {showPassword
+                            ? <VisibilityOffOutlinedIcon fontSize="small" />
+                            : <VisibilityOutlinedIcon fontSize="small" />}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  },
                 }}
               />
               {isRegister && (
@@ -242,12 +252,14 @@ function AuthPage({ mode }) {
                   fullWidth
                   value={passwordConfirmation}
                   onChange={(event) => setPasswordConfirmation(event.target.value)}
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <LockOutlinedIcon fontSize="small" />
-                      </InputAdornment>
-                    ),
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <LockOutlinedIcon fontSize="small" />
+                        </InputAdornment>
+                      ),
+                    },
                   }}
                 />
               )}

@@ -34,6 +34,7 @@ import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 import MainNavigation from '../components/MainNavigation.jsx'
 import api, { getApiErrorMessage } from '../api/client.js'
+import formatCurrency from '../utils/formatCurrency.js'
 import './ApplicationsPage.css'
 
 const APPLICATIONS_BATCH_SIZE = 100
@@ -56,14 +57,6 @@ async function fetchApplications(verified, signal) {
   } while (batch.length === APPLICATIONS_BATCH_SIZE)
 
   return applications
-}
-
-function formatPrice(value) {
-  return new Intl.NumberFormat('ru-RU', {
-    style: 'currency',
-    currency: 'RUB',
-    maximumFractionDigits: 2,
-  }).format(Number(value))
 }
 
 function ApplicationsPage() {
@@ -510,7 +503,7 @@ function ApplicationsPage() {
                     <TableCell>
                       {new Date(application.created_at).toLocaleDateString('ru-RU')}
                     </TableCell>
-                    <TableCell align="right">{formatPrice(application.agreed_price)}</TableCell>
+                    <TableCell align="right">{formatCurrency(application.agreed_price)}</TableCell>
                     <TableCell align="right">{application.agreed_lesson_count}</TableCell>
                     <TableCell>
                       <Chip
@@ -685,7 +678,7 @@ function ApplicationsPage() {
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3}>
                 <Box>
                   <Typography variant="body2" color="text.secondary">Стоимость</Typography>
-                  <Typography>{formatPrice(selectedApplication.agreed_price)}</Typography>
+                  <Typography>{formatCurrency(selectedApplication.agreed_price)}</Typography>
                 </Box>
                 <Box>
                   <Typography variant="body2" color="text.secondary">Количество занятий</Typography>
@@ -846,7 +839,7 @@ function ApplicationsPage() {
             >
               {courses.map((course) => (
                 <MenuItem key={course.course_id} value={String(course.course_id)}>
-                  {course.name} — {formatPrice(course.price)}
+                  {course.name} — {formatCurrency(course.price)}
                 </MenuItem>
               ))}
             </Select>
@@ -875,7 +868,7 @@ function ApplicationsPage() {
           {verifyError && <Alert severity="error" sx={{ mb: 2 }}>{verifyError}</Alert>}
           <DialogContentText>
             Подтвердить заявку #{applicationToVerify?.application_id} на{' '}
-            {applicationToVerify && formatPrice(applicationToVerify.agreed_price)} и{' '}
+            {applicationToVerify && formatCurrency(applicationToVerify.agreed_price)} и{' '}
             {applicationToVerify?.agreed_lesson_count} занятий?
           </DialogContentText>
         </DialogContent>

@@ -14,6 +14,8 @@ import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined'
 import ListAltRoundedIcon from '@mui/icons-material/ListAltRounded'
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
+import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded'
+import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined'
 import PlayCircleOutlineRoundedIcon from '@mui/icons-material/PlayCircleOutlineRounded'
 import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
@@ -54,6 +56,7 @@ function MainNavigation() {
           spacing={1.2}
           alignItems="center"
           sx={{
+            flexShrink: 0,
             color: 'inherit',
             textDecoration: 'none',
             borderRadius: 2,
@@ -92,7 +95,17 @@ function MainNavigation() {
             Учебный процесс
           </Typography>
         </Stack>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1.5 } }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flex: { xs: '1 1 100%', sm: '1 1 auto' },
+            minWidth: 0,
+            alignItems: 'center',
+            justifyContent: { xs: 'center', sm: 'flex-end' },
+            flexWrap: 'wrap',
+            gap: { xs: 0.5, sm: 0.75, lg: 1.25 },
+          }}
+        >
           <Button
             component={RouterLink}
             to="/dashboard"
@@ -100,7 +113,7 @@ function MainNavigation() {
             color={location.pathname === '/dashboard' ? 'primary' : 'inherit'}
             aria-label="Главная"
           >
-            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+            <Box component="span" sx={{ display: { xs: 'none', lg: 'inline' } }}>
               Главная
             </Box>
           </Button>
@@ -111,8 +124,19 @@ function MainNavigation() {
             color={location.pathname.startsWith('/applications') ? 'primary' : 'inherit'}
             aria-label="Реестр заявок"
           >
-            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+            <Box component="span" sx={{ display: { xs: 'none', lg: 'inline' } }}>
               Реестр заявок
+            </Box>
+          </Button>
+          <Button
+            component={RouterLink}
+            to="/courses"
+            startIcon={<MenuBookRoundedIcon />}
+            color={location.pathname.startsWith('/courses') ? 'primary' : 'inherit'}
+            aria-label="Курсы"
+          >
+            <Box component="span" sx={{ display: { xs: 'none', lg: 'inline' } }}>
+              Курсы
             </Box>
           </Button>
           <Button
@@ -122,7 +146,7 @@ function MainNavigation() {
             color={location.pathname.startsWith('/lessons') ? 'primary' : 'inherit'}
             aria-label="Занятия"
           >
-            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+            <Box component="span" sx={{ display: { xs: 'none', lg: 'inline' } }}>
               Занятия
             </Box>
           </Button>
@@ -133,8 +157,19 @@ function MainNavigation() {
             color={location.pathname.startsWith('/processes') ? 'primary' : 'inherit'}
             aria-label="Реестр процессов"
           >
-            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+            <Box component="span" sx={{ display: { xs: 'none', lg: 'inline' } }}>
             Процессы
+            </Box>
+          </Button>
+          <Button
+            component={RouterLink}
+            to="/payments"
+            startIcon={<PaymentsOutlinedIcon />}
+            color={location.pathname.startsWith('/payments') ? 'primary' : 'inherit'}
+            aria-label="Оплаты"
+          >
+            <Box component="span" sx={{ display: { xs: 'none', lg: 'inline' } }}>
+            Оплаты
             </Box>
           </Button>
           {isAdmin && (
@@ -145,7 +180,7 @@ function MainNavigation() {
               color={location.pathname.startsWith('/users') ? 'primary' : 'inherit'}
               aria-label="Пользователи и роли"
             >
-              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+              <Box component="span" sx={{ display: { xs: 'none', lg: 'inline' } }}>
                 Пользователи
               </Box>
             </Button>
@@ -158,7 +193,7 @@ function MainNavigation() {
               color={location.pathname.startsWith('/templates') ? 'primary' : 'inherit'}
               aria-label="Шаблоны процессов"
             >
-              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+              <Box component="span" sx={{ display: { xs: 'none', lg: 'inline' } }}>
                 Шаблоны
               </Box>
             </Button>
@@ -170,7 +205,7 @@ function MainNavigation() {
             color="inherit"
             aria-label="Выйти из аккаунта"
           >
-            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+            <Box component="span" sx={{ display: { xs: 'none', lg: 'inline' } }}>
               Выйти
             </Box>
           </Button>

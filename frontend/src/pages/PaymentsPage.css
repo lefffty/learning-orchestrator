@@ -1,0 +1,44 @@
+.payments-page {
+  min-height: 100vh;
+}
+
+.payments-heading {
+  margin-bottom: 28px;
+}
+
+.payments-title {
+  margin: 4px 0 8px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.035em !important;
+}
+
+.payments-panel {
+  overflow: hidden;
+  border: 1px solid rgba(31, 35, 67, 0.06);
+  box-shadow: 0 18px 60px rgba(39, 43, 82, 0.07) !important;
+}
+
+.payments-table-wrap {
+  overflow-x: auto;
+}
+
+.payments-table-wrap .MuiTable-root {
+  min-width: 720px;
+}
+
+.payments-table-wrap .MuiTableHead-root {
+  background: #fafaff;
+}
+
+.payments-table-wrap .MuiTableCell-head {
+  color: #74788e;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .payments-table-wrap .MuiTable-root {
+    min-width: 680px;
+  }
+}
