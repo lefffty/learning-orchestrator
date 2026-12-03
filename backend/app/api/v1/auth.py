@@ -101,4 +101,14 @@ async def me(token: TokenPayloadDependency, db: DatabaseDependency):
             status_code=status.HTTP_404_NOT_FOUND,
         )
     logger.info("Пользователь с id=%d успешно получил информацию о своем профиле", user.person_id, extra={"user_id": user.person_id})
-    return user
+    return {
+        "person_id": user.person_id,
+        "full_name": user.full_name,
+        "phone": user.phone,
+        "email": user.email,
+        "specialization": user.specialization,
+        "roles": [
+            {"role_id": person_role.role.role_id, "name": person_role.role.name}
+            for person_role in user.person_roles
+        ],
+    }

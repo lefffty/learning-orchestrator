@@ -48,7 +48,17 @@ async def get_person(
             detail="Пользователь не найден"
         )
     logger.info("Запрошена информация о пользователе id=%d пользователем id=%d", person_id, requester_id, extra={"user_id": requester_id})
-    return person
+    return {
+        "person_id": person.person_id,
+        "full_name": person.full_name,
+        "phone": person.phone,
+        "email": person.email,
+        "specialization": person.specialization,
+        "roles": [
+            {"role_id": person_role.role.role_id, "name": person_role.role.name}
+            for person_role in person.person_roles
+        ],
+    }
 
 
 @router.patch(

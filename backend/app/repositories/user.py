@@ -56,7 +56,7 @@ class UserRepository:
     ) -> User:
         try:
             self._db.add(user)
-            await self._db.commit()
+            await self._db.flush()
             logger.info("Создан пользователь с id=%d", user.person_id)
             return user
         except Exception as e:
@@ -75,13 +75,12 @@ class UserRepository:
             .returning(User)
         )
         result = await self._db.execute(stmt)
-        await self._db.commit()
+        await self._db.flush()
         return result.scalar_one_or_none()
 
     async def delete(self, person_id: int) -> bool:
         stmt = delete(User).where(User.person_id == person_id)
         result = await self._db.execute(stmt)
-        await self._db.commit()
         return result.rowcount > 0
 
     async def get_all(self, skip: int = 0, limit: int = 100) -> List[User]:

@@ -1,5 +1,7 @@
 from pydantic import BaseModel, EmailStr, Field
 
+from app.schemas.role import RoleResponse
+
 
 class UserRegister(BaseModel):
     full_name: str      = Field(description="ФИО")
@@ -47,6 +49,7 @@ class UserMe(BaseModel):
     phone: str          = Field(description="Телефонный номер")
     email: EmailStr     = Field(description="Электронная почта пользователя")
     specialization: str = Field(description="Специализация пользователя")
+    roles: list[RoleResponse] = Field(default_factory=list)
 
     model_config = {
         "from_attributes": True,

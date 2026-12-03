@@ -9,7 +9,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import auth
 from app.core.security import get_crypt_context
-from app.db.engine import AsyncSessionLocal
 from app.db.session import get_session
 from app.models.application import Application
 from app.repositories.application import ApplicationRepository
@@ -19,7 +18,9 @@ from app.repositories.user import UserRepository
 logger = logging.getLogger(__name__)
 
 
-DatabaseDependency = Annotated[AsyncSessionLocal, Depends(get_session)]
+DatabaseDependency = Annotated[
+    AsyncSession, Depends(get_session, scope="function")
+]
 LoginDependency = Annotated[OAuth2PasswordRequestForm, Depends()]
 CryptContextDependency = Annotated[CryptContext, Depends(get_crypt_context)]
 TokenPayloadDependency = Annotated[TokenPayload, Depends(auth.access_token_required)]

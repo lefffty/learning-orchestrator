@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { useAuth } from './context/useAuth.js'
 import AuthPage from './pages/AuthPage.jsx'
+import ApplicationsPage from './pages/ApplicationsPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 
 const theme = createTheme({
@@ -41,6 +42,10 @@ function AppRoutes() {
       <Route
         path="/dashboard"
         element={token ? <DashboardPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/applications"
+        element={token ? <ApplicationsPage /> : <Navigate to="/login" replace />}
       />
       <Route path="*" element={<HomeRedirect />} />
     </Routes>

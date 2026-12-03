@@ -1,29 +1,20 @@
 import { useEffect, useState } from 'react'
 import {
   Alert,
-  AppBar,
-  Avatar,
   Box,
   Button,
   CircularProgress,
   Container,
   Paper,
-  Stack,
-  Toolbar,
   Typography,
 } from '@mui/material'
-import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
-import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded'
-import { useNavigate } from 'react-router-dom'
+import { Link as RouterLink } from 'react-router-dom'
 import api, { getApiErrorMessage } from '../api/client.js'
-import { useAuth } from '../context/useAuth.js'
+import MainNavigation from '../components/MainNavigation.jsx'
 
 function DashboardPage() {
-  const { logout } = useAuth()
-  const navigate = useNavigate()
   const [profile, setProfile] = useState(null)
   const [errorMessage, setErrorMessage] = useState('')
-  const [loggingOut, setLoggingOut] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -41,41 +32,9 @@ function DashboardPage() {
     }
   }, [])
 
-  async function handleLogout() {
-    setLoggingOut(true)
-    try {
-      await logout()
-      navigate('/login', { replace: true })
-    } catch (error) {
-      navigate('/login', {
-        replace: true,
-        state: { logoutError: getApiErrorMessage(error) },
-      })
-    } finally {
-      setLoggingOut(false)
-    }
-  }
-
   return (
     <Box className="dashboard-page">
-      <AppBar position="static" color="inherit" elevation={0}>
-        <Toolbar className="dashboard-toolbar">
-          <Stack direction="row" spacing={1.2} alignItems="center">
-            <Avatar sx={{ bgcolor: 'primary.main', width: 38, height: 38 }}>
-              <SchoolRoundedIcon fontSize="small" />
-            </Avatar>
-            <Typography fontWeight={700}>Учебный процесс</Typography>
-          </Stack>
-          <Button
-            onClick={handleLogout}
-            disabled={loggingOut}
-            startIcon={<LogoutRoundedIcon />}
-            color="inherit"
-          >
-            Выйти
-          </Button>
-        </Toolbar>
-      </AppBar>
+      <MainNavigation />
 
       <Container maxWidth="md" sx={{ py: { xs: 5, md: 9 } }}>
         {errorMessage && <Alert severity="error" sx={{ mb: 3 }}>{errorMessage}</Alert>}
@@ -96,6 +55,14 @@ function DashboardPage() {
                   Специализация: {profile.specialization}
                 </Typography>
               )}
+              <Button
+                component={RouterLink}
+                to="/applications"
+                variant="contained"
+                sx={{ mt: 3 }}
+              >
+                Перейти в реестр заявок
+              </Button>
             </>
           ) : errorMessage ? (
             <Typography variant="h5" component="h1">

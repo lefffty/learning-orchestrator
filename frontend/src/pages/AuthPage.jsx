@@ -95,9 +95,6 @@ function AuthPage({ mode }) {
 
           <Box className="aside-copy">
             <Typography className="aside-eyebrow">ПЛАТФОРМА ОБУЧЕНИЯ</Typography>
-            <Typography className="aside-title" component="h1">
-              Ваш путь к новым знаниям начинается здесь
-            </Typography>
             <Typography className="aside-description">
               Курсы, занятия и прогресс обучения — в одном удобном пространстве.
             </Typography>
@@ -287,9 +284,6 @@ function AuthPage({ mode }) {
           </Typography>
         </Box>
       </Paper>
-      <Typography className="auth-legal" variant="caption" color="text.secondary">
-        Продолжая, вы соглашаетесь с правилами использования платформы.
-      </Typography>
     </Box>
   )
 }

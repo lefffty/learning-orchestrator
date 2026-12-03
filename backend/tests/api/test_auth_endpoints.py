@@ -1,7 +1,9 @@
 from fastapi import status
 
 from tests.conftest import TEST_EMAIL
+from tests.factories.person_role import PersonRoleFactory
 from tests.factories.person import UserRegisterFactory
+from tests.factories.role import RoleFactory
 
 
 class TestAuthenticationEndpoints:
@@ -95,6 +97,9 @@ class TestAuthenticationEndpoints:
         assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
     async def test_me_success(self, client, test_user, user_credentials):
+        role = RoleFactory(name="student")
+        PersonRoleFactory(person=test_user, role=role)
+
         response = await client.post(
             "/auth/login",
             data=user_credentials,
@@ -107,3 +112,23 @@ class TestAuthenticationEndpoints:
         )
 
         assert response.status_code == status.HTTP_200_OK
+        assert response.json()["roles"] == [
+            {"role_id": role.role_id, "name": role.name}
+        ]
+
+    async def test_me_without_roles_returns_empty_role_list(
+        self, client, test_user, user_credentials
+    ):
+        response = await client.post(
+            "/auth/login",
+            data=user_credentials,
+        )
+        token = response.json()["access_token"]
+
+        response = await client.get(
+            "/auth/me",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["roles"] == []
