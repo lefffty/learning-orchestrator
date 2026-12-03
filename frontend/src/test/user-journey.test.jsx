@@ -14,6 +14,7 @@ vi.mock('../api/client.js', () => ({
   default: {
     get: vi.fn(),
     post: vi.fn(),
+    patch: vi.fn(),
   },
   getApiErrorMessage: vi.fn((error) => (
     error?.response?.data?.detail
@@ -26,6 +27,7 @@ const profile = {
   person_id: 7,
   full_name: 'Тестовый пользователь',
   email: 'test@example.com',
+  phone: '+79990000000',
   specialization: 'Математика',
 }
 
@@ -123,8 +125,9 @@ describe('пользовательский путь', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Войти в аккаунт' }))
 
     expect(await screen.findByRole('heading', {
-      name: `Здравствуйте, ${profile.full_name}!`,
+      name: 'Добро пожаловать в «Учебный процесс»!',
     })).toBeInTheDocument()
+    expect(screen.queryByText(profile.email)).not.toBeInTheDocument()
     expect(sessionStorage.getItem('access_token')).toBe('test-access-token')
     expect(api.post).toHaveBeenCalledWith(
       '/auth/login',
@@ -181,7 +184,7 @@ describe('пользовательский путь', () => {
       name: 'На главную страницу приложения',
     }))
     expect(await screen.findByRole('heading', {
-      name: `Здравствуйте, ${profile.full_name}!`,
+      name: 'Добро пожаловать в «Учебный процесс»!',
     })).toBeInTheDocument()
   })
 
@@ -231,5 +234,39 @@ describe('пользовательский путь', () => {
       'Сейчас нет решений, доступных вашей роли в этом состоянии.',
     )).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Продолжить' })).not.toBeInTheDocument()
+  })
+
+  it('показывает личные данные и сохраняет изменения в отдельном профиле', async () => {
+    sessionStorage.setItem('access_token', 'test-access-token')
+    mockAuthenticatedGet()
+    const updatedProfile = {
+      ...profile,
+      full_name: 'Обновлённый пользователь',
+    }
+    api.patch.mockResolvedValue({ data: updatedProfile })
+
+    renderApp('/profile')
+
+    expect(await screen.findByRole('heading', {
+      name: 'Профиль пользователя',
+    })).toBeInTheDocument()
+    expect(await screen.findByText(profile.full_name)).toBeInTheDocument()
+    expect(screen.getByText(profile.phone)).toBeInTheDocument()
+    expect(screen.queryByText('Добро пожаловать в «Учебный процесс»!'))
+      .not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Редактировать профиль' }))
+    fireEvent.change(screen.getByLabelText(/ФИО/), {
+      target: { value: updatedProfile.full_name },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить изменения' }))
+
+    expect(api.patch).toHaveBeenCalledWith(`/persons/${profile.person_id}`, {
+      full_name: updatedProfile.full_name,
+      email: profile.email,
+      phone: profile.phone,
+      specialization: profile.specialization,
+    })
+    expect(await screen.findByText(updatedProfile.full_name)).toBeInTheDocument()
   })
 })

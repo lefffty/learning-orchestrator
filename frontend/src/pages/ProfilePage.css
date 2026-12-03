@@ -1,0 +1,20 @@
+.profile-page {
+  min-height: 100vh;
+}
+
+.profile-title {
+  margin: 4px 0 24px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.035em !important;
+}
+
+.profile-details-card {
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid rgba(31, 35, 67, 0.06);
+  box-shadow: 0 18px 60px rgba(39, 43, 82, 0.07) !important;
+}
+
+.profile-details-grid > * {
+  min-width: 0;
+  flex: 1;
+}

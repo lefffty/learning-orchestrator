@@ -8,6 +8,7 @@ import CoursesPage from './pages/courses/CoursesPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import LessonsPage from './pages/LessonsPage.jsx'
 import PaymentsPage from './pages/PaymentsPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
 import UsersPage from './pages/UsersPage.jsx'
 import ProcessTemplatesPage from './pages/ProcessTemplatesPage.jsx'
 import ProcessInstancesPage from './pages/ProcessInstancesPage.jsx'
@@ -65,6 +66,10 @@ function AppRoutes() {
       <Route
         path="/payments"
         element={token ? <PaymentsPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/profile"
+        element={token ? <ProfilePage /> : <Navigate to="/login" replace />}
       />
       <Route
         path="/users"

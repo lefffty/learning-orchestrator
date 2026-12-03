@@ -12,6 +12,7 @@ import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
 import EventNoteOutlinedIcon from '@mui/icons-material/EventNoteOutlined'
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined'
+import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined'
 import ListAltRoundedIcon from '@mui/icons-material/ListAltRounded'
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
 import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded'
@@ -198,6 +199,17 @@ function MainNavigation() {
               </Box>
             </Button>
           )}
+          <Button
+            component={RouterLink}
+            to="/profile"
+            startIcon={<AccountCircleOutlinedIcon />}
+            color={location.pathname.startsWith('/profile') ? 'primary' : 'inherit'}
+            aria-label="Профиль"
+          >
+            <Box component="span" sx={{ display: { xs: 'none', lg: 'inline' } }}>
+              Профиль
+            </Box>
+          </Button>
           <Button
             onClick={handleLogout}
             disabled={loggingOut}
